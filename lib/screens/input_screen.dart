@@ -1,11 +1,12 @@
 import 'dart:io';
-import 'dart:ui'; 
-import 'dart:async';  // Add this import for Timer
+import 'dart:ui';
+import 'dart:async'; // Add this import for Timer
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../config/theme_config.dart';
 import '../models/patient_model.dart';
 import '../models/lab_model.dart';
 import '../services/firebase_service.dart';
@@ -72,7 +73,7 @@ class InputController extends GetxController {
     if (arguments != null) {
       final PatientModel? patient = arguments['patient'];
       isReadOnly.value = arguments['isReadOnly'] ?? false;
-      
+
       if (patient != null) {
         opNoController.text = patient.opNo;
         nameController.text = patient.name;
@@ -80,7 +81,7 @@ class InputController extends GetxController {
         placeController.text = patient.place ?? '';
         caseSheetUrl.value = patient.caseSheet;
         iopaSheetUrl.value = patient.iopa;
-        
+
         if (patient.treatmentHistory != null) {
           treatmentHistory.value = patient.treatmentHistory!;
         }
@@ -94,7 +95,7 @@ class InputController extends GetxController {
       labs.value = await _firebaseService.getLabs();
     } catch (e) {
       Get.snackbar(
-        "Error", 
+        "Error",
         "Failed to fetch labs: ${e.toString()}",
         backgroundColor: Colors.red,
         snackPosition: SnackPosition.BOTTOM,
@@ -109,7 +110,7 @@ class InputController extends GetxController {
 
   Future<bool> _checkAndroidPermissions() async {
     if (!Platform.isAndroid) return true;
-    
+
     try {
       final androidInfo = await DeviceInfoPlugin().androidInfo;
       final sdkInt = androidInfo.version.sdkInt;
@@ -161,14 +162,14 @@ class InputController extends GetxController {
       isOpNoExists.value = false;
       return;
     }
-    
+
     final patient = await FirebaseService.getPatientByOpNo(opNo);
     isOpNoExists.value = patient != null;
   }
 
   void pickFile() async {
     if (isReadOnly.value) return;
-    
+
     try {
       if (!kIsWeb && Platform.isAndroid) {
         final hasPermission = await _checkAndroidPermissions();
@@ -213,29 +214,34 @@ class InputController extends GetxController {
       if (file != null) {
         isUploading.value = true;
         try {
-          final String? uploadedUrl = await FirebaseService.uploadCaseSheet(file);
+          final String? uploadedUrl =
+              await FirebaseService.uploadCaseSheet(file);
           caseSheetUrl.value = uploadedUrl;
           showUploadSuccess.value = uploadedUrl != null;
 
           if (uploadedUrl == null) {
-            Get.snackbar("Error", "File upload failed", backgroundColor: Colors.red);
+            Get.snackbar("Error", "File upload failed",
+                backgroundColor: Colors.red);
           } else {
-            Get.snackbar("Success", "Case Sheet uploaded!", backgroundColor: Colors.green);
+            Get.snackbar("Success", "Case Sheet uploaded!",
+                backgroundColor: Colors.green);
           }
         } catch (e) {
-          Get.snackbar("Error", "Upload failed: ${e.toString()}", backgroundColor: Colors.red);
+          Get.snackbar("Error", "Upload failed: ${e.toString()}",
+              backgroundColor: Colors.red);
         } finally {
           isUploading.value = false;
         }
       }
     } catch (e) {
-      Get.snackbar("Error", "Failed to pick file: ${e.toString()}", backgroundColor: Colors.red);
+      Get.snackbar("Error", "Failed to pick file: ${e.toString()}",
+          backgroundColor: Colors.red);
     }
   }
 
   void pickIopaFile() async {
     if (isReadOnly.value) return;
-    
+
     try {
       if (!kIsWeb && Platform.isAndroid) {
         final hasPermission = await _checkAndroidPermissions();
@@ -280,23 +286,28 @@ class InputController extends GetxController {
       if (file != null) {
         isUploadingIopa.value = true;
         try {
-          final String? uploadedUrl = await FirebaseService.uploadCaseSheet(file);
+          final String? uploadedUrl =
+              await FirebaseService.uploadCaseSheet(file);
           iopaSheetUrl.value = uploadedUrl;
           showIopaUploadSuccess.value = uploadedUrl != null;
 
           if (uploadedUrl == null) {
-            Get.snackbar("Error", "IOPA upload failed", backgroundColor: Colors.red);
+            Get.snackbar("Error", "IOPA upload failed",
+                backgroundColor: Colors.red);
           } else {
-            Get.snackbar("Success", "IOPA uploaded!", backgroundColor: Colors.green);
+            Get.snackbar("Success", "IOPA uploaded!",
+                backgroundColor: Colors.green);
           }
         } catch (e) {
-          Get.snackbar("Error", "IOPA upload failed: ${e.toString()}", backgroundColor: Colors.red);
+          Get.snackbar("Error", "IOPA upload failed: ${e.toString()}",
+              backgroundColor: Colors.red);
         } finally {
           isUploadingIopa.value = false;
         }
       }
     } catch (e) {
-      Get.snackbar("Error", "Failed to pick IOPA: ${e.toString()}", backgroundColor: Colors.red);
+      Get.snackbar("Error", "Failed to pick IOPA: ${e.toString()}",
+          backgroundColor: Colors.red);
     }
   }
 
@@ -312,7 +323,8 @@ class InputController extends GetxController {
         Get.to(() => DriveImageViewer(imageUrl: url));
       }
     } catch (e) {
-      Get.snackbar("Error", "Could not open image: ${e.toString()}", backgroundColor: Colors.red);
+      Get.snackbar("Error", "Could not open image: ${e.toString()}",
+          backgroundColor: Colors.red);
     }
   }
 
@@ -321,7 +333,7 @@ class InputController extends GetxController {
       Get.snackbar("Error", "No image to delete", backgroundColor: Colors.red);
       return;
     }
-    
+
     Get.defaultDialog(
       title: "Confirm Delete",
       middleText: "Delete this case sheet?",
@@ -332,7 +344,8 @@ class InputController extends GetxController {
         Get.back();
         caseSheetUrl.value = null;
         showUploadSuccess.value = false;
-        Get.snackbar("Success", "Case sheet deleted", backgroundColor: Colors.green);
+        Get.snackbar("Success", "Case sheet deleted",
+            backgroundColor: Colors.green);
       },
     );
   }
@@ -342,7 +355,7 @@ class InputController extends GetxController {
       Get.snackbar("Error", "No IOPA to delete", backgroundColor: Colors.red);
       return;
     }
-    
+
     Get.defaultDialog(
       title: "Confirm Delete",
       middleText: "Delete this IOPA?",
@@ -375,13 +388,13 @@ class InputController extends GetxController {
 
   void addOrUpdateTreatmentHistory() {
     if (isReadOnly.value) return;
-    
+
     final String today = DateTime.now().toIso8601String().split("T")[0];
     final bool isTodayEntry = treatmentHistory.containsKey(today);
 
     if (treatmentController.text.trim().isEmpty) {
       Get.snackbar(
-        "Error", 
+        "Error",
         "Treatment notes cannot be empty",
         backgroundColor: Colors.red,
         snackPosition: SnackPosition.BOTTOM,
@@ -406,7 +419,7 @@ class InputController extends GetxController {
     includeLabDetails.value = false;
 
     Get.snackbar(
-      "Success", 
+      "Success",
       "Treatment history ${isTodayEntry ? "updated" : "added"}",
       backgroundColor: Colors.green,
       snackPosition: SnackPosition.BOTTOM,
@@ -415,11 +428,12 @@ class InputController extends GetxController {
 
   void editTreatmentHistory(String key, Map<String, String> details) {
     if (isReadOnly.value) return;
-    
+
     treatmentController.text = details["notes"] ?? "";
     if (details["lab"]?.isNotEmpty ?? false) {
       includeLabDetails.value = true;
-      selectedLab.value = labs.firstWhereOrNull((lab) => lab.labName == details["lab"]);
+      selectedLab.value =
+          labs.firstWhereOrNull((lab) => lab.labName == details["lab"]);
       updateWorkTypes();
       selectedWorkType.value = details["workType"];
     } else {
@@ -435,9 +449,11 @@ class InputController extends GetxController {
 
     try {
       final String opNo = opNoController.text.trim();
-      final PatientModel? existingPatient = await FirebaseService.getPatientByOpNo(opNo);
+      final PatientModel? existingPatient =
+          await FirebaseService.getPatientByOpNo(opNo);
 
-      final Map<String, dynamic> updatedHistory = existingPatient?.treatmentHistory ?? {};
+      final Map<String, dynamic> updatedHistory =
+          existingPatient?.treatmentHistory ?? {};
       updatedHistory.addAll(treatmentHistory);
 
       final patient = PatientModel(
@@ -448,13 +464,14 @@ class InputController extends GetxController {
         caseSheet: caseSheetUrl.value ?? existingPatient?.caseSheet ?? '',
         iopa: iopaSheetUrl.value ?? existingPatient?.iopa ?? '',
         timestamp: DateTime.now().toIso8601String(),
-        treatmentHistory: updatedHistory.map((key, value) => MapEntry(key, Map<String, String>.from(value))), 
+        treatmentHistory: updatedHistory.map(
+            (key, value) => MapEntry(key, Map<String, String>.from(value))),
       );
 
       await FirebaseService.addOrUpdatePatient(patient);
 
       Get.snackbar(
-        "Success", 
+        "Success",
         "Patient saved successfully!",
         backgroundColor: Colors.green,
         snackPosition: SnackPosition.BOTTOM,
@@ -462,14 +479,14 @@ class InputController extends GetxController {
       Get.off(() => SearchScreen());
     } on PlatformException catch (e) {
       Get.snackbar(
-        "Error", 
+        "Error",
         e.message ?? "Platform error while saving",
         backgroundColor: Colors.red,
         snackPosition: SnackPosition.BOTTOM,
       );
     } catch (error) {
       Get.snackbar(
-        "Error", 
+        "Error",
         "Failed to save patient. Please try again!",
         backgroundColor: Colors.red,
         snackPosition: SnackPosition.BOTTOM,
@@ -503,11 +520,7 @@ class InputScreen extends StatelessWidget {
         children: [
           Container(
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.blue.shade900, Colors.blueAccent.shade200],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
+              gradient: AppColors.heroGradient,
             ),
           ),
           SingleChildScrollView(
@@ -524,12 +537,14 @@ class InputScreen extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                     Obx(() => Text(
-                      controller.isReadOnly.value ? "View Patient" : "Add/Edit Patient",
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    )),
+                          controller.isReadOnly.value
+                              ? "View Patient"
+                              : "Add/Edit Patient",
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        )),
                   ],
                 ),
                 const SizedBox(height: 20),
@@ -542,55 +557,61 @@ class InputScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.white.withOpacity(0.3)),
+                        border:
+                            Border.all(color: Colors.white.withOpacity(0.3)),
                       ),
                       child: Form(
                         key: controller.formKey,
                         child: Column(
                           children: [
                             Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _buildModernTextField(
-                                    controller: controller.opNoController, 
-                                    label: "OP No", 
-                                    icon: Icons.numbers,
-                                    isReadOnly: controller.isReadOnly.value,
-                                    onChanged: controller.isReadOnly.value 
-                                        ? null 
-                                        : (value) => controller.checkOpNoExists(value.trim()),
-                                  ),
-                                  Obx(() => (controller.isOpNoExists.value && !controller.isReadOnly.value)
-                                    ? Padding(
-                                        padding: const EdgeInsets.only(top: 4.0, left: 12.0),
-                                        child: Text(
-                                          "OP Number already exists! Editing will update existing record.",
-                                          style: TextStyle(color: Colors.orange),
-                                        ),
-                                      )
-                                    : const SizedBox.shrink(),
-                                  ),
-                                ],
-                              ),
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildModernTextField(
+                                  controller: controller.opNoController,
+                                  label: "OP No",
+                                  icon: Icons.numbers,
+                                  isReadOnly: controller.isReadOnly.value,
+                                  onChanged: controller.isReadOnly.value
+                                      ? null
+                                      : (value) => controller
+                                          .checkOpNoExists(value.trim()),
+                                ),
+                                Obx(
+                                  () => (controller.isOpNoExists.value &&
+                                          !controller.isReadOnly.value)
+                                      ? Padding(
+                                          padding: const EdgeInsets.only(
+                                              top: 4.0, left: 12.0),
+                                          child: Text(
+                                            "OP Number already exists! Editing will update existing record.",
+                                            style: const TextStyle(
+                                                color: Color(0xFFF59E0B)),
+                                          ),
+                                        )
+                                      : const SizedBox.shrink(),
+                                ),
+                              ],
+                            ),
                             const SizedBox(height: 15),
                             _buildModernTextField(
-                              controller: controller.nameController, 
-                              label: "Name", 
+                              controller: controller.nameController,
+                              label: "Name",
                               icon: Icons.person,
                               isReadOnly: controller.isReadOnly.value,
                             ),
                             const SizedBox(height: 15),
                             _buildModernTextField(
-                              controller: controller.phoneController, 
-                              label: "Phone", 
-                              icon: Icons.phone, 
+                              controller: controller.phoneController,
+                              label: "Phone",
+                              icon: Icons.phone,
                               isReadOnly: controller.isReadOnly.value,
                               keyboardType: TextInputType.phone,
                             ),
                             const SizedBox(height: 15),
                             _buildModernTextField(
-                              controller: controller.placeController, 
-                              label: "Place", 
+                              controller: controller.placeController,
+                              label: "Place",
                               icon: Icons.location_on,
                               isReadOnly: controller.isReadOnly.value,
                             ),
@@ -627,7 +648,10 @@ class InputScreen extends StatelessWidget {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
-      style: const TextStyle(color: Colors.white),
+      style: Theme.of(Get.context!)
+          .textTheme
+          .bodyLarge
+          ?.copyWith(color: Colors.white),
       readOnly: isReadOnly,
       onChanged: onChanged,
       decoration: InputDecoration(
@@ -646,237 +670,247 @@ class InputScreen extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.blue),
+          borderSide: const BorderSide(color: AppColors.secondary),
         ),
       ),
-      validator: (value) => isReadOnly ? null : (value == null || value.isEmpty ? "$label cannot be empty" : null),
+      validator: (value) => isReadOnly
+          ? null
+          : (value == null || value.isEmpty ? "$label cannot be empty" : null),
     );
   }
 
   Widget _buildUploadSection() {
     return Obx(() => Column(
-      children: [
-        if (controller.caseSheetUrl.value != null && controller.caseSheetUrl.value!.isNotEmpty)
-          Column(
-            children: [
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (controller.caseSheetUrl.value != null &&
+                controller.caseSheetUrl.value!.isNotEmpty)
+              Column(
                 children: [
-                  if (!controller.isReadOnly.value) ...[
-                    ElevatedButton.icon(
-                      onPressed: controller.pickFile,
-                      icon: const Icon(Icons.edit, size: 20),
-                      label: const Text("Change"),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue.shade600,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (!controller.isReadOnly.value) ...[
+                        ElevatedButton.icon(
+                          onPressed: controller.pickFile,
+                          icon: const Icon(Icons.edit, size: 20),
+                          label: const Text("Change"),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 8),
+                          ),
                         ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    ElevatedButton.icon(
-                      onPressed: controller.deleteImage,
-                      icon: const Icon(Icons.delete, size: 20),
-                      label: const Text("Delete"),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red.shade600,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                        const SizedBox(width: 10),
+                        ElevatedButton.icon(
+                          onPressed: controller.deleteImage,
+                          icon: const Icon(Icons.delete, size: 20),
+                          label: const Text("Delete"),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.red.shade600,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 8),
+                          ),
                         ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
+                      ],
+                      const SizedBox(width: 10),
+                      ElevatedButton.icon(
+                        onPressed: () => controller
+                            .viewImage(controller.caseSheetUrl.value!),
+                        icon: const Icon(Icons.visibility, size: 20),
+                        label: const Text("View"),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.success,
+                          foregroundColor: AppColors.textPrimary,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 8),
+                        ),
                       ),
-                    ),
-                  ],
-                  const SizedBox(width: 10),
-                  ElevatedButton.icon(
-                    onPressed: () => controller.viewImage(controller.caseSheetUrl.value!),
-                    icon: const Icon(Icons.visibility, size: 20),
-                    label: const Text("View"),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green.shade600,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 8),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    "Case Sheet Uploaded",
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.8),
+                      fontSize: 14,
                     ),
                   ),
+                  const SizedBox(height: 20),
                 ],
               ),
-              const SizedBox(height: 10),
-              Text(
-                "Case Sheet Uploaded",
-                style: TextStyle(
-                  color: Colors.white.withOpacity(0.8),
-                  fontSize: 14,
+            if (!controller.isReadOnly.value) ...[
+              ElevatedButton(
+                onPressed:
+                    controller.isUploading.value ? null : controller.pickFile,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: controller.isUploading.value
+                      ? AppColors.secondary
+                      : AppColors.primary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  minimumSize: const Size(double.infinity, 50),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (controller.isUploading.value)
+                      const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(color: Colors.white),
+                      )
+                    else
+                      const Icon(Icons.upload, color: Colors.white),
+                    const SizedBox(width: 10),
+                    Text(
+                      controller.isUploading.value
+                          ? "Uploading..."
+                          : "Upload Case Sheet",
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 20),
+              if (controller.showUploadSuccess.value)
+                const Padding(
+                  padding: EdgeInsets.only(top: 10),
+                  child: Text(
+                    "Case Sheet uploaded to Google Drive",
+                    style: TextStyle(color: Colors.white70),
+                  ),
+                ),
             ],
-          ),
-        if (!controller.isReadOnly.value) ...[
-          ElevatedButton(
-            onPressed: controller.isUploading.value ? null : controller.pickFile,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: controller.isUploading.value 
-                  ? Colors.blue.shade400 
-                  : Colors.blue.shade700,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 15),
-              minimumSize: const Size(double.infinity, 50),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (controller.isUploading.value)
-                  const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(color: Colors.white),
-                  )
-                else
-                  const Icon(Icons.upload, color: Colors.white),
-                const SizedBox(width: 10),
-                Text(
-                  controller.isUploading.value 
-                      ? "Uploading..." 
-                      : "Upload Case Sheet",
-                  style: const TextStyle(color: Colors.white),
-                ),
-              ],
-            ),
-          ),
-          if (controller.showUploadSuccess.value)
-            const Padding(
-              padding: EdgeInsets.only(top: 10),
-              child: Text(
-                "Case Sheet uploaded to Google Drive",
-                style: TextStyle(color: Colors.white70),
-              ),
-            ),
-        ],
-      ],
-    ));
+          ],
+        ));
   }
 
   Widget _buildIopaUploadSection() {
     return Obx(() => Column(
-      children: [
-        if (controller.iopaSheetUrl.value != null && controller.iopaSheetUrl.value!.isNotEmpty)
-          Column(
-            children: [
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (controller.iopaSheetUrl.value != null &&
+                controller.iopaSheetUrl.value!.isNotEmpty)
+              Column(
                 children: [
-                  if (!controller.isReadOnly.value) ...[
-                    ElevatedButton.icon(
-                      onPressed: controller.pickIopaFile,
-                      icon: const Icon(Icons.edit, size: 20),
-                      label: const Text("Change"),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.orange.shade600,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (!controller.isReadOnly.value) ...[
+                        ElevatedButton.icon(
+                          onPressed: controller.pickIopaFile,
+                          icon: const Icon(Icons.edit, size: 20),
+                          label: const Text("Change"),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.orange.shade600,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 8),
+                          ),
                         ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    ElevatedButton.icon(
-                      onPressed: controller.deleteIopaImage,
-                      icon: const Icon(Icons.delete, size: 20),
-                      label: const Text("Delete"),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red.shade600,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                        const SizedBox(width: 10),
+                        ElevatedButton.icon(
+                          onPressed: controller.deleteIopaImage,
+                          icon: const Icon(Icons.delete, size: 20),
+                          label: const Text("Delete"),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.red.shade600,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 8),
+                          ),
                         ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
+                      ],
+                      const SizedBox(width: 10),
+                      ElevatedButton.icon(
+                        onPressed: () => controller
+                            .viewImage(controller.iopaSheetUrl.value!),
+                        icon: const Icon(Icons.visibility, size: 20),
+                        label: const Text("View"),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green.shade600,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 8),
+                        ),
                       ),
-                    ),
-                  ],
-                  const SizedBox(width: 10),
-                  ElevatedButton.icon(
-                    onPressed: () => controller.viewImage(controller.iopaSheetUrl.value!),
-                    icon: const Icon(Icons.visibility, size: 20),
-                    label: const Text("View"),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green.shade600,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 8),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    "IOPA Uploaded",
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.8),
+                      fontSize: 14,
                     ),
                   ),
+                  const SizedBox(height: 20),
                 ],
               ),
-              const SizedBox(height: 10),
-              Text(
-                "IOPA Uploaded",
-                style: TextStyle(
-                  color: Colors.white.withOpacity(0.8),
-                  fontSize: 14,
+            if (!controller.isReadOnly.value) ...[
+              ElevatedButton(
+                onPressed: controller.isUploadingIopa.value
+                    ? null
+                    : controller.pickIopaFile,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: controller.isUploadingIopa.value
+                      ? Colors.orange.shade400
+                      : Colors.orange.shade700,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  minimumSize: const Size(double.infinity, 50),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (controller.isUploadingIopa.value)
+                      const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(color: Colors.white),
+                      )
+                    else
+                      const Icon(Icons.upload, color: Colors.white),
+                    const SizedBox(width: 10),
+                    Text(
+                      controller.isUploadingIopa.value
+                          ? "Uploading..."
+                          : "Upload IOPA",
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 20),
+              if (controller.showIopaUploadSuccess.value)
+                const Padding(
+                  padding: EdgeInsets.only(top: 10),
+                  child: Text(
+                    "IOPA uploaded to Google Drive",
+                    style: TextStyle(color: Colors.white70),
+                  ),
+                ),
             ],
-          ),
-        if (!controller.isReadOnly.value) ...[
-          ElevatedButton(
-            onPressed: controller.isUploadingIopa.value ? null : controller.pickIopaFile,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: controller.isUploadingIopa.value 
-                  ? Colors.orange.shade400 
-                  : Colors.orange.shade700,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 15),
-              minimumSize: const Size(double.infinity, 50),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (controller.isUploadingIopa.value)
-                  const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(color: Colors.white),
-                  )
-                else
-                  const Icon(Icons.upload, color: Colors.white),
-                const SizedBox(width: 10),
-                Text(
-                  controller.isUploadingIopa.value 
-                      ? "Uploading..." 
-                      : "Upload IOPA",
-                  style: const TextStyle(color: Colors.white),
-                ),
-              ],
-            ),
-          ),
-          if (controller.showIopaUploadSuccess.value)
-            const Padding(
-              padding: EdgeInsets.only(top: 10),
-              child: Text(
-                "IOPA uploaded to Google Drive",
-                style: TextStyle(color: Colors.white70),
-              ),
-            ),
-        ],
-      ],
-    ));
+          ],
+        ));
   }
 
   Widget _buildSaveButton() {
@@ -885,13 +919,15 @@ class InputScreen extends StatelessWidget {
         : !controller.isReadOnly.value
             ? ElevatedButton(
                 onPressed: controller.savePatient,
-                child: const Text("Save Patient", style: TextStyle(color: Colors.white)),
+                child: const Text("Save Patient",
+                    style: TextStyle(color: Colors.white)),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green.shade700,
+                  backgroundColor: AppColors.primary,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 30),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 15, horizontal: 30),
                   minimumSize: const Size(double.infinity, 50),
                 ),
               )
@@ -900,205 +936,232 @@ class InputScreen extends StatelessWidget {
 
   Widget _buildTreatmentSection(ThemeData theme) {
     return Obx(() => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (!controller.isReadOnly.value)
-          ElevatedButton(
-            onPressed: controller.toggleTreatmentInputs,
-            child: Text(
-              controller.showTreatmentInputs.value ? "Hide Treatment History" : "Add Treatment History",
-              style: const TextStyle(color: Colors.white),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue.shade800,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 15),
-              minimumSize: const Size(double.infinity, 50),
-            ),
-          ),
-        if (controller.showTreatmentInputs.value && !controller.isReadOnly.value) ...[
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.all(15),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withOpacity(0.2)),
-            ),
-            child: Column(
-              children: [
-                TextFormField(
-                  controller: controller.treatmentController,
-                  keyboardType: TextInputType.multiline,
-                  maxLines: 4,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!controller.isReadOnly.value)
+              ElevatedButton(
+                onPressed: controller.toggleTreatmentInputs,
+                child: Text(
+                  controller.showTreatmentInputs.value
+                      ? "Hide Treatment History"
+                      : "Add Treatment History",
                   style: const TextStyle(color: Colors.white),
-                  decoration: InputDecoration(
-                    labelText: "Treatment Notes",
-                    labelStyle: const TextStyle(color: Colors.white70),
-                    filled: true,
-                    fillColor: Colors.white.withOpacity(0.1),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
                 ),
-                const SizedBox(height: 15),
-                Row(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryDark,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  minimumSize: const Size(double.infinity, 50),
+                ),
+              ),
+            if (controller.showTreatmentInputs.value &&
+                !controller.isReadOnly.value) ...[
+              const SizedBox(height: 20),
+              Container(
+                padding: const EdgeInsets.all(15),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.white.withOpacity(0.2)),
+                ),
+                child: Column(
                   children: [
-                    Checkbox(
-                      value: controller.includeLabDetails.value,
-                      onChanged: controller.toggleIncludeLabDetails,
-                      activeColor: Colors.blue,
+                    TextFormField(
+                      controller: controller.treatmentController,
+                      keyboardType: TextInputType.multiline,
+                      maxLines: 4,
+                      style: const TextStyle(color: Colors.white),
+                      decoration: InputDecoration(
+                        labelText: "Treatment Notes",
+                        labelStyle: const TextStyle(color: Colors.white70),
+                        filled: true,
+                        fillColor: Colors.white.withOpacity(0.1),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
                     ),
-                    const Text(
-                      "Include Lab Details",
-                      style: TextStyle(color: Colors.white70),
+                    const SizedBox(height: 15),
+                    Row(
+                      children: [
+                        Checkbox(
+                          value: controller.includeLabDetails.value,
+                          onChanged: controller.toggleIncludeLabDetails,
+                          activeColor: Colors.blue,
+                        ),
+                        const Text(
+                          "Include Lab Details",
+                          style: TextStyle(color: Colors.white70),
+                        ),
+                      ],
+                    ),
+                    if (controller.includeLabDetails.value) ...[
+                      const SizedBox(height: 15),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Obx(() => DropdownButtonFormField<LabModel>(
+                                  value: controller.selectedLab.value,
+                                  dropdownColor: Colors.grey[900],
+                                  style: const TextStyle(color: Colors.white),
+                                  decoration: InputDecoration(
+                                    labelText: "Lab",
+                                    labelStyle:
+                                        const TextStyle(color: Colors.white70),
+                                    filled: true,
+                                    fillColor: Colors.white.withOpacity(0.1),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: BorderSide.none,
+                                    ),
+                                  ),
+                                  items: controller.labs
+                                      .map((lab) => DropdownMenuItem<LabModel>(
+                                            value: lab,
+                                            child: Text(lab.labName,
+                                                style: const TextStyle(
+                                                    color: Colors.white)),
+                                          ))
+                                      .toList(),
+                                  onChanged: (LabModel? lab) {
+                                    controller.selectedLab.value = lab;
+                                    controller.updateWorkTypes();
+                                  },
+                                )),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Obx(() => DropdownButtonFormField<String>(
+                                  value: controller.selectedWorkType.value,
+                                  dropdownColor: Colors.grey[900],
+                                  style: const TextStyle(color: Colors.white),
+                                  decoration: InputDecoration(
+                                    labelText: "Work Type",
+                                    labelStyle:
+                                        const TextStyle(color: Colors.white70),
+                                    filled: true,
+                                    fillColor: Colors.white.withOpacity(0.1),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: BorderSide.none,
+                                    ),
+                                  ),
+                                  items: controller.workTypes
+                                      .map((workType) =>
+                                          DropdownMenuItem<String>(
+                                            value: workType,
+                                            child: Text(workType,
+                                                style: const TextStyle(
+                                                    color: Colors.white)),
+                                          ))
+                                      .toList(),
+                                  onChanged: (String? workType) {
+                                    controller.selectedWorkType.value =
+                                        workType;
+                                  },
+                                )),
+                          ),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: 15),
+                    ElevatedButton(
+                      onPressed: controller.addOrUpdateTreatmentHistory,
+                      child: const Text("Save Treatment Notes",
+                          style: TextStyle(color: Colors.white)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.blue.shade700,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 15),
+                        minimumSize: const Size(double.infinity, 50),
+                      ),
                     ),
                   ],
                 ),
-                if (controller.includeLabDetails.value) ...[
-                  const SizedBox(height: 15),
-                  Row(
+              ),
+            ],
+            if (controller.treatmentHistory.isNotEmpty) ...[
+              const SizedBox(height: 20),
+              Text("Treatment History",
+                  style: theme.textTheme.titleMedium
+                      ?.copyWith(color: Colors.white)),
+              const SizedBox(height: 10),
+              ...controller.treatmentHistory.entries.map((entry) {
+                final isToday =
+                    entry.key == DateTime.now().toIso8601String().split("T")[0];
+                return Card(
+                  color: Colors.white.withOpacity(0.1),
+                  margin: const EdgeInsets.only(bottom: 10),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: ExpansionTile(
+                    title: Text(
+                      isToday ? "Today's Treatment" : "Date: ${entry.key}",
+                      style: const TextStyle(color: Colors.white),
+                    ),
                     children: [
-                      Expanded(
-                        child: Obx(() => DropdownButtonFormField<LabModel>(
-                          value: controller.selectedLab.value,
-                          dropdownColor: Colors.grey[900],
-                          style: const TextStyle(color: Colors.white),
-                          decoration: InputDecoration(
-                            labelText: "Lab",
-                            labelStyle: const TextStyle(color: Colors.white70),
-                            filled: true,
-                            fillColor: Colors.white.withOpacity(0.1),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              entry.value["notes"] ?? "",
+                              style: const TextStyle(color: Colors.white70),
                             ),
-                          ),
-                          items: controller.labs.map((lab) => DropdownMenuItem<LabModel>(
-                            value: lab,
-                            child: Text(lab.labName, style: const TextStyle(color: Colors.white)),
-                          )).toList(),
-                          onChanged: (LabModel? lab) {
-                            controller.selectedLab.value = lab;
-                            controller.updateWorkTypes();
-                          },
-                        )),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Obx(() => DropdownButtonFormField<String>(
-                          value: controller.selectedWorkType.value,
-                          dropdownColor: Colors.grey[900],
-                          style: const TextStyle(color: Colors.white),
-                          decoration: InputDecoration(
-                            labelText: "Work Type",
-                            labelStyle: const TextStyle(color: Colors.white70),
-                            filled: true,
-                            fillColor: Colors.white.withOpacity(0.1),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
-                          items: controller.workTypes.map((workType) => DropdownMenuItem<String>(
-                            value: workType,
-                            child: Text(workType, style: const TextStyle(color: Colors.white)),
-                          )).toList(),
-                          onChanged: (String? workType) {
-                            controller.selectedWorkType.value = workType;
-                          },
-                        )),
+                            if ((entry.value["lab"]?.isNotEmpty ?? false) ||
+                                (entry.value["workType"]?.isNotEmpty ??
+                                    false)) ...[
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  if (entry.value["lab"]?.isNotEmpty ?? false)
+                                    Text(
+                                      "Lab: ${entry.value["lab"]}",
+                                      style: const TextStyle(
+                                          color: Colors.white70),
+                                    ),
+                                  if (entry.value["workType"]?.isNotEmpty ??
+                                      false) ...[
+                                    const SizedBox(width: 15),
+                                    Text(
+                                      "Work: ${entry.value["workType"]}",
+                                      style: const TextStyle(
+                                          color: Colors.white70),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ],
+                            Obx(() => !controller.isReadOnly.value
+                                ? Align(
+                                    alignment: Alignment.centerRight,
+                                    child: IconButton(
+                                      icon: Icon(Icons.edit,
+                                          color: Colors.blue.shade200),
+                                      onPressed: () =>
+                                          controller.editTreatmentHistory(
+                                              entry.key, entry.value),
+                                    ),
+                                  )
+                                : const SizedBox()),
+                          ],
+                        ),
                       ),
                     ],
                   ),
-                ],
-                const SizedBox(height: 15),
-                ElevatedButton(
-                  onPressed: controller.addOrUpdateTreatmentHistory,
-                  child: const Text("Save Treatment Notes", style: TextStyle(color: Colors.white)),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue.shade700,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 15),
-                    minimumSize: const Size(double.infinity, 50),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-        if (controller.treatmentHistory.isNotEmpty) ...[
-          const SizedBox(height: 20),
-          Text("Treatment History", style: theme.textTheme.titleMedium?.copyWith(color: Colors.white)),
-          const SizedBox(height: 10),
-          ...controller.treatmentHistory.entries.map((entry) {
-            final isToday = entry.key == DateTime.now().toIso8601String().split("T")[0];
-            return Card(
-              color: Colors.white.withOpacity(0.1),
-              margin: const EdgeInsets.only(bottom: 10),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: ExpansionTile(
-                title: Text(
-                  isToday ? "Today's Treatment" : "Date: ${entry.key}",
-                  style: const TextStyle(color: Colors.white),
-                ),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          entry.value["notes"] ?? "",
-                          style: const TextStyle(color: Colors.white70),
-                        ),
-                        if ((entry.value["lab"]?.isNotEmpty ?? false) || 
-                            (entry.value["workType"]?.isNotEmpty ?? false)) ...[
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              if (entry.value["lab"]?.isNotEmpty ?? false)
-                                Text(
-                                  "Lab: ${entry.value["lab"]}",
-                                  style: const TextStyle(color: Colors.white70),
-                                ),
-                              if (entry.value["workType"]?.isNotEmpty ?? false) ...[
-                                const SizedBox(width: 15),
-                                Text(
-                                  "Work: ${entry.value["workType"]}",
-                                  style: const TextStyle(color: Colors.white70),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ],
-                        Obx(() => !controller.isReadOnly.value
-                            ? Align(
-                                alignment: Alignment.centerRight,
-                                child: IconButton(
-                                  icon: Icon(Icons.edit, color: Colors.blue.shade200),
-                                  onPressed: () => controller.editTreatmentHistory(entry.key, entry.value),
-                                ),
-                              )
-                            : const SizedBox()),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }).toList(),
-        ],
-      ],
-    ));
+                );
+              }).toList(),
+            ],
+          ],
+        ));
   }
 }
 
@@ -1143,8 +1206,8 @@ class DriveImageViewer extends StatelessWidget {
               return Center(
                 child: CircularProgressIndicator(
                   value: loadingProgress.expectedTotalBytes != null
-                      ? loadingProgress.cumulativeBytesLoaded / 
-                        loadingProgress.expectedTotalBytes!
+                      ? loadingProgress.cumulativeBytesLoaded /
+                          loadingProgress.expectedTotalBytes!
                       : null,
                 ),
               );
@@ -1161,7 +1224,7 @@ class DriveImageViewer extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
                   ElevatedButton(
-                    onPressed: () => launchUrl(Uri.parse(imageUrl), 
+                    onPressed: () => launchUrl(Uri.parse(imageUrl),
                         mode: LaunchMode.externalApplication),
                     child: const Text("Open in Browser"),
                   ),

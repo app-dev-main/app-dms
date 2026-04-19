@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:my_dentlog_app/config/theme_config.dart';
 import 'package:my_dentlog_app/models/user_model.dart';
 import 'package:my_dentlog_app/services/firebase_service.dart';
 import 'package:my_dentlog_app/controllers/user_controller.dart';
@@ -45,9 +46,12 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
   }
 
   void _editUser(UserModel user) {
-    TextEditingController nameController = TextEditingController(text: user.name);
-    TextEditingController emailController = TextEditingController(text: user.email);
-    TextEditingController phoneController = TextEditingController(text: user.phone);
+    TextEditingController nameController =
+        TextEditingController(text: user.name);
+    TextEditingController emailController =
+        TextEditingController(text: user.email);
+    TextEditingController phoneController =
+        TextEditingController(text: user.phone);
     String selectedRole = user.role;
     bool isAdmin = user.admin;
 
@@ -59,7 +63,8 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
-          title: Text("Edit User", style: theme.textTheme.titleLarge?.copyWith(color: Colors.white)),
+          title: Text("Edit User",
+              style: theme.textTheme.titleLarge?.copyWith(color: Colors.white)),
           content: StatefulBuilder(
             builder: (context, setDialogState) {
               return SingleChildScrollView(
@@ -143,7 +148,8 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                       items: ["Doctor", "Staff"]
                           .map((role) => DropdownMenuItem(
                                 value: role,
-                                child: Text(role, style: TextStyle(color: Colors.white)),
+                                child: Text(role,
+                                    style: TextStyle(color: Colors.white)),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -167,7 +173,8 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                     ),
                     SizedBox(height: 16),
                     SwitchListTile(
-                      title: Text("Admin Privileges", style: TextStyle(color: Colors.white)),
+                      title: Text("Admin Privileges",
+                          style: TextStyle(color: Colors.white)),
                       value: isAdmin,
                       activeColor: Colors.blue,
                       inactiveTrackColor: Colors.grey,
@@ -193,7 +200,6 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                   phone: phoneController.text.trim(),
                   role: selectedRole,
                   admin: isAdmin,
-                  
                 );
                 await FirebaseService.updateUser(user.email, updatedUser);
                 await _fetchUsers();
@@ -237,7 +243,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
             borderRadius: BorderRadius.circular(20),
           ),
           title: Text("Confirm Delete", style: TextStyle(color: Colors.white)),
-          content: Text("Are you sure you want to delete this user?", 
+          content: Text("Are you sure you want to delete this user?",
               style: TextStyle(color: Colors.white70)),
           actions: [
             TextButton(
@@ -276,7 +282,8 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
-          title: Text("Create New User", style: theme.textTheme.titleLarge?.copyWith(color: Colors.white)),
+          title: Text("Create New User",
+              style: theme.textTheme.titleLarge?.copyWith(color: Colors.white)),
           content: StatefulBuilder(
             builder: (context, setDialogState) {
               return SingleChildScrollView(
@@ -360,7 +367,8 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                       items: ["Doctor", "Staff"]
                           .map((role) => DropdownMenuItem(
                                 value: role,
-                                child: Text(role, style: TextStyle(color: Colors.white)),
+                                child: Text(role,
+                                    style: TextStyle(color: Colors.white)),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -384,7 +392,8 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                     ),
                     SizedBox(height: 16),
                     SwitchListTile(
-                      title: Text("Admin Privileges", style: TextStyle(color: Colors.white)),
+                      title: Text("Admin Privileges",
+                          style: TextStyle(color: Colors.white)),
                       value: isAdmin,
                       activeColor: Colors.blue,
                       inactiveTrackColor: Colors.grey,
@@ -437,7 +446,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                   selectedRole,
                 );
                 await _fetchUsers();
-                
+
                 bool addMore = await _showAddMoreDialog();
                 if (addMore) {
                   nameController.clear();
@@ -475,7 +484,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
             borderRadius: BorderRadius.circular(20),
           ),
           title: Text("Success", style: TextStyle(color: Colors.white)),
-          content: Text("User created successfully! Add another user?", 
+          content: Text("User created successfully! Add another user?",
               style: TextStyle(color: Colors.white70)),
           actions: [
             TextButton(
@@ -506,11 +515,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
         children: [
           Container(
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.blue.shade900, Colors.blueAccent.shade200],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
+              gradient: AppColors.heroGradient,
             ),
           ),
           Padding(
@@ -544,7 +549,8 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.white.withOpacity(0.3)),
+                        border:
+                            Border.all(color: Colors.white.withOpacity(0.3)),
                       ),
                       child: TextField(
                         controller: _searchController,
@@ -569,7 +575,8 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.2),
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Colors.white.withOpacity(0.3)),
+                          border:
+                              Border.all(color: Colors.white.withOpacity(0.3)),
                         ),
                         child: _filteredUsers.isEmpty
                             ? Center(
@@ -592,13 +599,13 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                                   UserModel user = _filteredUsers[index];
                                   return ListTile(
                                     contentPadding: EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 8),
+                                        horizontal: 12, vertical: 8),
                                     tileColor: Colors.white.withOpacity(0.1),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     leading: CircleAvatar(
-                                      backgroundColor: Colors.blue.shade800,
+                                      backgroundColor: AppColors.primary,
                                       child: Text(
                                         user.name[0].toUpperCase(),
                                         style: TextStyle(color: Colors.white),
@@ -612,22 +619,25 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                                       ),
                                     ),
                                     subtitle: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           "${user.email} • ${user.phone} • ${user.role}",
                                           style: TextStyle(
-                                            color: Colors.white.withOpacity(0.8),
+                                            color:
+                                                Colors.white.withOpacity(0.8),
                                           ),
                                         ),
                                         if (user.admin)
                                           Container(
                                             margin: EdgeInsets.only(top: 4),
                                             padding: EdgeInsets.symmetric(
-                                              horizontal: 6, vertical: 2),
+                                                horizontal: 6, vertical: 2),
                                             decoration: BoxDecoration(
-                                              color: Colors.blue.shade800,
-                                              borderRadius: BorderRadius.circular(4),
+                                              color: AppColors.primary,
+                                              borderRadius:
+                                                  BorderRadius.circular(4),
                                             ),
                                             child: Text(
                                               "ADMIN",
@@ -645,13 +655,14 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                                       children: [
                                         IconButton(
                                           icon: Icon(Icons.edit,
-                                              color: Colors.blue.shade200),
+                                              color: AppColors.secondarySoft),
                                           onPressed: () => _editUser(user),
                                         ),
                                         IconButton(
                                           icon: Icon(Icons.delete,
                                               color: Colors.red.shade200),
-                                          onPressed: () => _deleteUser(user.email),
+                                          onPressed: () =>
+                                              _deleteUser(user.email),
                                         ),
                                       ],
                                     ),
@@ -669,7 +680,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _showUserCreationDialog,
-        backgroundColor: Colors.blue.shade800,
+        backgroundColor: AppColors.primary,
         child: Icon(Icons.add, color: Colors.white),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),

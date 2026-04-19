@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:my_dentlog_app/controllers/appointment_controller.dart';
+import 'package:my_dentlog_app/config/theme_config.dart';
 import 'package:my_dentlog_app/models/appointment_model.dart';
 import 'package:my_dentlog_app/models/patient_model.dart';
 import 'package:my_dentlog_app/models/user_model.dart';
@@ -10,7 +11,8 @@ class AddEditAppointmentScreen extends StatefulWidget {
   const AddEditAppointmentScreen({super.key});
 
   @override
-  State<AddEditAppointmentScreen> createState() => _AddEditAppointmentScreenState();
+  State<AddEditAppointmentScreen> createState() =>
+      _AddEditAppointmentScreenState();
 }
 
 class _AddEditAppointmentScreenState extends State<AddEditAppointmentScreen> {
@@ -48,7 +50,8 @@ class _AddEditAppointmentScreenState extends State<AddEditAppointmentScreen> {
       reasonController.text = appointment.reason;
       dateTimeController.text = appointment.appointDateTime;
 
-      selectedDoctor = doctors.firstWhereOrNull((d) => d.name == appointment.doctorName);
+      selectedDoctor =
+          doctors.firstWhereOrNull((d) => d.name == appointment.doctorName);
     }
 
     if (mounted) setState(() {});
@@ -67,7 +70,7 @@ class _AddEditAppointmentScreenState extends State<AddEditAppointmentScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(isEdit ? 'Edit Appointment' : 'New Appointment'),
-        backgroundColor: Colors.blueAccent.shade700,
+        backgroundColor: AppColors.primary,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -126,7 +129,8 @@ class _AddEditAppointmentScreenState extends State<AddEditAppointmentScreen> {
                   FocusScope.of(context).unfocus();
                   final pickedDate = await showDatePicker(
                     context: context,
-                    initialDate: DateTime.tryParse(dateTimeController.text) ?? DateTime.now(),
+                    initialDate: DateTime.tryParse(dateTimeController.text) ??
+                        DateTime.now(),
                     firstDate: DateTime(2000),
                     lastDate: DateTime(2100),
                   );
@@ -135,7 +139,8 @@ class _AddEditAppointmentScreenState extends State<AddEditAppointmentScreen> {
                     final pickedTime = await showTimePicker(
                       context: context,
                       initialTime: TimeOfDay.fromDateTime(
-                        DateTime.tryParse(dateTimeController.text) ?? DateTime.now(),
+                        DateTime.tryParse(dateTimeController.text) ??
+                            DateTime.now(),
                       ),
                     );
 
@@ -159,15 +164,17 @@ class _AddEditAppointmentScreenState extends State<AddEditAppointmentScreen> {
                 icon: const Icon(Icons.save),
                 label: const Text('Save Appointment'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blueAccent.shade700,
+                  backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 ),
                 onPressed: () async {
                   if (_formKey.currentState!.validate()) {
                     final updated = AppointmentModel(
-                      appointId: _controller.selectedAppointment.value?.appointId ??
-                          DateTime.now().millisecondsSinceEpoch.toString(),
+                      appointId:
+                          _controller.selectedAppointment.value?.appointId ??
+                              DateTime.now().millisecondsSinceEpoch.toString(),
                       opNo: opNoController.text.trim(),
                       patientName: patientNameController.text.trim(),
                       patientPhone: patientPhoneController.text.trim(),
@@ -175,7 +182,9 @@ class _AddEditAppointmentScreenState extends State<AddEditAppointmentScreen> {
                       doctorNumber: doctorNumberController.text.trim(),
                       reason: reasonController.text.trim(),
                       appointDateTime: dateTimeController.text.trim(),
-                      completed: _controller.selectedAppointment.value?.completed ?? false,
+                      completed:
+                          _controller.selectedAppointment.value?.completed ??
+                              false,
                     );
 
                     await _controller.addOrUpdateAppointment(updated);
@@ -208,8 +217,7 @@ class _AddEditAppointmentScreenState extends State<AddEditAppointmentScreen> {
           patientPhoneController.text = patient.phone;
           opNoController.text = patient.opNo;
         },
-        fieldViewBuilder:
-            (context, controller, focusNode, onEditingComplete) {
+        fieldViewBuilder: (context, controller, focusNode, onEditingComplete) {
           // This syncs the controller with the patientNameController
           controller.text = patientNameController.text;
           controller.selection = TextSelection.fromPosition(

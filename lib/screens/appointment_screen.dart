@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:my_dentlog_app/controllers/appointment_controller.dart';
 import 'package:my_dentlog_app/widgets/appointment_list_item.dart';
 import '../screens/add_edit_appointment_screen.dart';
+import '../config/theme_config.dart';
 import 'dart:ui';
 
 class AppointmentScreen extends StatelessWidget {
@@ -19,11 +20,7 @@ class AppointmentScreen extends StatelessWidget {
           // Background gradient (matches your search screen)
           Container(
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.blue.shade900, Colors.blueAccent.shade200],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
+              gradient: AppColors.heroGradient,
             ),
           ),
 
@@ -43,18 +40,28 @@ class AppointmentScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.2),
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Colors.white.withOpacity(0.3)),
+                          border:
+                              Border.all(color: Colors.white.withOpacity(0.18)),
                         ),
                         child: Column(
                           children: [
-                            // Search bar
                             TextField(
                               controller: _searchController,
-                              style: const TextStyle(color: Colors.white),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyLarge
+                                  ?.copyWith(
+                                    color: Colors.white,
+                                  ),
                               decoration: InputDecoration(
-                                hintText: "Search by patient, doctor, or reason",
-                                hintStyle: TextStyle(color: Colors.white70),
-                                prefixIcon: Icon(Icons.search, color: Colors.white),
+                                hintText:
+                                    "Search by patient, doctor, or reason",
+                                hintStyle: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(color: Colors.white70),
+                                prefixIcon: const Icon(Icons.search,
+                                    color: Colors.white),
                                 filled: true,
                                 fillColor: Colors.white.withOpacity(0.2),
                                 border: OutlineInputBorder(
@@ -65,35 +72,50 @@ class AppointmentScreen extends StatelessWidget {
                               onChanged: _controller.filterAppointments,
                             ),
                             const SizedBox(height: 10),
-                            // Status filter chips
                             Obx(() => Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: [
-                                FilterChip(
-                                  label: const Text('All', style: TextStyle(color: Colors.white)),
-                                  selected: _controller.filteredAppointments.value == _controller.appointments.value,
-                                  onSelected: (_) => _controller.filterByStatus(null),
-                                  backgroundColor: Colors.blue.shade800,
-                                  selectedColor: Colors.blueAccent,
-                                ),
-                                FilterChip(
-                                  label: const Text('Upcoming', style: TextStyle(color: Colors.white)),
-                                  selected: _controller.filteredAppointments.any((a) => !a.completed) &&
-                                      _controller.filteredAppointments.any((a) => a.completed),
-                                  onSelected: (_) => _controller.filterByStatus(false),
-                                  backgroundColor: Colors.blue.shade800,
-                                  selectedColor: Colors.blueAccent,
-                                ),
-                                FilterChip(
-                                  label: const Text('Completed', style: TextStyle(color: Colors.white)),
-                                  selected: _controller.filteredAppointments.isNotEmpty &&
-                                      _controller.filteredAppointments.every((a) => a.completed),
-                                  onSelected: (_) => _controller.filterByStatus(true),
-                                  backgroundColor: Colors.blue.shade800,
-                                  selectedColor: Colors.blueAccent,
-                                ),
-                              ],
-                            )),
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    FilterChip(
+                                      label: const Text('All',
+                                          style:
+                                              TextStyle(color: Colors.white)),
+                                      selected: _controller
+                                              .filteredAppointments.value ==
+                                          _controller.appointments.value,
+                                      onSelected: (_) =>
+                                          _controller.filterByStatus(null),
+                                      backgroundColor: AppColors.primaryDark,
+                                      selectedColor: AppColors.secondary,
+                                    ),
+                                    FilterChip(
+                                      label: const Text('Upcoming',
+                                          style:
+                                              TextStyle(color: Colors.white)),
+                                      selected: _controller.filteredAppointments
+                                              .any((a) => !a.completed) &&
+                                          _controller.filteredAppointments
+                                              .any((a) => a.completed),
+                                      onSelected: (_) =>
+                                          _controller.filterByStatus(false),
+                                      backgroundColor: AppColors.primaryDark,
+                                      selectedColor: AppColors.secondary,
+                                    ),
+                                    FilterChip(
+                                      label: const Text('Completed',
+                                          style:
+                                              TextStyle(color: Colors.white)),
+                                      selected: _controller.filteredAppointments
+                                              .isNotEmpty &&
+                                          _controller.filteredAppointments
+                                              .every((a) => a.completed),
+                                      onSelected: (_) =>
+                                          _controller.filterByStatus(true),
+                                      backgroundColor: AppColors.primaryDark,
+                                      selectedColor: AppColors.secondary,
+                                    ),
+                                  ],
+                                )),
                           ],
                         ),
                       ),
@@ -105,14 +127,19 @@ class AppointmentScreen extends StatelessWidget {
                 Expanded(
                   child: Obx(() {
                     if (_controller.isLoading.value) {
-                      return const Center(child: CircularProgressIndicator(color: Colors.white));
+                      return const Center(
+                          child:
+                              CircularProgressIndicator(color: Colors.white));
                     } else if (_controller.filteredAppointments.isEmpty) {
                       return Center(
                         child: Text(
                           _controller.appointments.isEmpty
                               ? "No appointments found"
                               : "No matching appointments",
-                          style: const TextStyle(color: Colors.white),
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyLarge
+                              ?.copyWith(color: Colors.white),
                         ),
                       );
                     } else {
@@ -120,8 +147,10 @@ class AppointmentScreen extends StatelessWidget {
                         itemCount: _controller.filteredAppointments.length,
                         itemBuilder: (context, index) {
                           return AppointmentListItem(
-                            appointment: _controller.filteredAppointments[index],
-                            onComplete: () => _controller.toggleAppointmentStatus(
+                            appointment:
+                                _controller.filteredAppointments[index],
+                            onComplete: () =>
+                                _controller.toggleAppointmentStatus(
                               _controller.filteredAppointments[index].appointId,
                               _controller.filteredAppointments[index].completed,
                             ),
@@ -136,16 +165,15 @@ class AppointmentScreen extends StatelessWidget {
           ),
         ],
       ),
-
-      // Floating action button for adding new appointment
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           _controller.clearForm();
           Get.to(() => AddEditAppointmentScreen());
         },
         icon: const Icon(Icons.add, color: Colors.white),
-        label: const Text("New Appointment", style: TextStyle(color: Colors.white)),
-        backgroundColor: Colors.blueAccent.shade700,
+        label: const Text("New Appointment",
+            style: TextStyle(color: Colors.white)),
+        backgroundColor: AppColors.primary,
       ),
     );
   }
