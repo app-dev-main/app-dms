@@ -1,10 +1,13 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../config/theme_config.dart';
 import '../controllers/settings_controller.dart';
 import '../screens/search_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
+  SettingsScreen({super.key});
+
   final SettingsController controller = Get.put(SettingsController());
 
   @override
@@ -14,18 +17,11 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       body: Stack(
         children: [
-          // Background Gradient
           Container(
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.blue.shade900, Colors.blueAccent.shade200],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
+              gradient: AppColors.heroGradient,
             ),
           ),
-
-          // Back Button
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(16.0),
@@ -38,8 +34,6 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ),
-
-          // Centered Settings Card
           Center(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(20),
@@ -51,7 +45,7 @@ class SettingsScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.white.withOpacity(0.3)),
+                    border: Border.all(color: Colors.white.withOpacity(0.18)),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -66,27 +60,23 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ),
                       SizedBox(height: 20),
-
-                      // Google Drive Link Input Field
                       _buildSettingItem(
                         title: "Google Drive Link",
                         controller: controller.googleDriveController,
                         isEnabled: controller.isEditing,
                         hintText: "Enter Google Drive link",
                       ),
-
                       SizedBox(height: 10),
-
-                      // Edit Button
                       Obx(() => IconButton(
-                            icon: Icon(controller.isEditing.value ? Icons.check : Icons.edit),
-                            color: controller.isEditing.value ? Colors.green : Colors.white,
+                            icon: Icon(controller.isEditing.value
+                                ? Icons.check
+                                : Icons.edit),
+                            color: controller.isEditing.value
+                                ? AppColors.secondary
+                                : Colors.white,
                             onPressed: () => controller.toggleEditMode(),
                           )),
-
                       SizedBox(height: 10),
-
-                      // Save Button (Only visible in edit mode)
                       Obx(() => Visibility(
                             visible: controller.isEditing.value,
                             child: SizedBox(
@@ -94,11 +84,13 @@ class SettingsScreen extends StatelessWidget {
                               child: FilledButton(
                                 onPressed: controller.saveSettings,
                                 style: FilledButton.styleFrom(
-                                  backgroundColor: Colors.green,
+                                  backgroundColor: AppColors.primary,
                                   padding: EdgeInsets.symmetric(vertical: 14),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12)),
                                 ),
-                                child: Text("Save Changes", style: TextStyle(color: Colors.white)),
+                                child: Text("Save Changes",
+                                    style: TextStyle(color: Colors.white)),
                               ),
                             ),
                           )),
@@ -113,7 +105,6 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  // Setting Item UI
   Widget _buildSettingItem({
     required String title,
     required TextEditingController controller,
@@ -123,15 +114,29 @@ class SettingsScreen extends StatelessWidget {
     return Obx(() => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 0),
+            Text(
+              title,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             SizedBox(height: 5),
             TextField(
               controller: controller,
               enabled: isEnabled.value,
-              style: TextStyle(color: Colors.white),
+              style: Theme.of(Get.context!)
+                  .textTheme
+                  .bodyLarge
+                  ?.copyWith(color: Colors.white),
               decoration: InputDecoration(
                 hintText: hintText,
-                hintStyle: TextStyle(color: Colors.white70),
+                hintStyle: Theme.of(Get.context!)
+                    .textTheme
+                    .bodyMedium
+                    ?.copyWith(color: Colors.white70),
                 filled: true,
                 fillColor: Colors.white.withOpacity(0.2),
                 border: OutlineInputBorder(

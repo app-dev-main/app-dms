@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../config/theme_config.dart';
 import '../controllers/patient_controller.dart';
 import '../controllers/auth_controller.dart';
 import '../screens/login_screen.dart';
@@ -10,7 +11,6 @@ import 'package:my_dentlog_app/screens/labs_screen.dart';
 import 'package:my_dentlog_app/screens/settings_screen.dart'; // Settings screen
 import 'package:my_dentlog_app/screens/appointment_screen.dart';
 import '../controllers/appointment_controller.dart';
-
 
 class SearchScreen extends StatelessWidget {
   final TextEditingController _searchController = TextEditingController();
@@ -25,11 +25,7 @@ class SearchScreen extends StatelessWidget {
           // Background gradient
           Container(
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.blue.shade900, Colors.blueAccent.shade200],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
+              gradient: AppColors.heroGradient,
             ),
           ),
 
@@ -45,7 +41,7 @@ class SearchScreen extends StatelessWidget {
                     child: BackdropFilter(
                       filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                       child: Container(
-                        padding: EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.2),
                           borderRadius: BorderRadius.circular(20),
@@ -58,12 +54,20 @@ class SearchScreen extends StatelessWidget {
                             Expanded(
                               child: TextField(
                                 controller: _searchController,
-                                style: TextStyle(color: Colors.white),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyLarge
+                                    ?.copyWith(
+                                      color: Colors.white,
+                                    ),
                                 decoration: InputDecoration(
                                   hintText: "Search OP No, Name, Phone, Place",
-                                  hintStyle: TextStyle(color: Colors.white70),
-                                  prefixIcon:
-                                      Icon(Icons.search, color: Colors.white),
+                                  hintStyle: Theme.of(context)
+                                      .textTheme
+                                      .bodyMedium
+                                      ?.copyWith(color: Colors.white70),
+                                  prefixIcon: const Icon(Icons.search,
+                                      color: Colors.white),
                                   filled: true,
                                   fillColor: Colors.white.withOpacity(0.2),
                                   border: OutlineInputBorder(
@@ -75,7 +79,7 @@ class SearchScreen extends StatelessWidget {
                               ),
                             ),
 
-                            SizedBox(width: 10),
+                            const SizedBox(width: 10),
 
                             // User name, settings (if admin), and logout button
                             Obx(() {
@@ -90,7 +94,7 @@ class SearchScreen extends StatelessWidget {
                                           fontSize: 16,
                                           fontWeight: FontWeight.w500),
                                     ),
-                                  SizedBox(width: 8),
+                                  const SizedBox(width: 8),
 
                                   // Settings icon for admin
                                   if (user != null && user.admin)
@@ -121,13 +125,19 @@ class SearchScreen extends StatelessWidget {
                 Expanded(
                   child: Obx(() {
                     if (patientController.isLoading.value) {
-                      return Center(
-                          child:
-                              CircularProgressIndicator(color: Colors.white));
+                      return const Center(
+                        child: CircularProgressIndicator(color: Colors.white),
+                      );
                     } else if (patientController.filteredPatients.isEmpty) {
                       return Center(
-                          child: Text("No patients found",
-                              style: TextStyle(color: Colors.white)));
+                        child: Text(
+                          "No patients found",
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyLarge
+                              ?.copyWith(color: Colors.white),
+                        ),
+                      );
                     } else {
                       return ListView.builder(
                         itemCount: patientController.filteredPatients.length,
@@ -152,6 +162,7 @@ class SearchScreen extends StatelessWidget {
         onPressed: () {
           showModalBottomSheet(
             context: context,
+            backgroundColor: AppColors.surface,
             shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
             ),
@@ -163,7 +174,7 @@ class SearchScreen extends StatelessWidget {
                   children: [
                     ListTile(
                       leading: const Icon(Icons.person_add,
-                          color: Colors.blueAccent),
+                          color: AppColors.primary),
                       title: const Text("New Patient"),
                       onTap: () {
                         Navigator.pop(context);
@@ -174,7 +185,7 @@ class SearchScreen extends StatelessWidget {
                     const Divider(),
                     ListTile(
                       leading: const Icon(Icons.medical_services,
-                          color: Colors.blueAccent),
+                          color: AppColors.primary),
                       title: const Text("Add Lab"),
                       onTap: () {
                         Navigator.pop(context);
@@ -184,7 +195,7 @@ class SearchScreen extends StatelessWidget {
                     const Divider(),
                     ListTile(
                       leading: const Icon(Icons.calendar_today,
-                          color: Colors.blueAccent),
+                          color: AppColors.primary),
                       title: const Text("New Appointment"),
                       onTap: () {
                         Navigator.pop(context);
@@ -203,7 +214,7 @@ class SearchScreen extends StatelessWidget {
         },
         icon: const Icon(Icons.add, color: Colors.white),
         label: const Text("Add", style: TextStyle(color: Colors.white)),
-        backgroundColor: Colors.blueAccent.shade700,
+        backgroundColor: AppColors.primary,
       ),
     );
   }
@@ -212,16 +223,16 @@ class SearchScreen extends StatelessWidget {
   void _confirmLogout(BuildContext context) {
     Get.defaultDialog(
       title: "Logout",
-      titleStyle: TextStyle(fontWeight: FontWeight.bold),
+      titleStyle: const TextStyle(fontWeight: FontWeight.bold),
       middleText: "Are you sure you want to log out?",
-      middleTextStyle: TextStyle(fontSize: 16),
+      middleTextStyle: const TextStyle(fontSize: 16),
       confirm: ElevatedButton(
         onPressed: () {
           authController.logout();
           Get.offAll(() => LoginScreen());
         },
-        style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-        child: Text("Logout", style: TextStyle(color: Colors.white)),
+        style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
+        child: const Text("Logout", style: TextStyle(color: Colors.white)),
       ),
       cancel: TextButton(
         onPressed: () => Get.back(),

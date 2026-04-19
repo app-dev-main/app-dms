@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:my_dentlog_app/models/appointment_model.dart';
+import '../config/theme_config.dart';
 import '../controllers/appointment_controller.dart';
 import '../screens/add_edit_appointment_screen.dart';
 import 'dart:ui';
@@ -54,12 +55,12 @@ class AppointmentListItem extends StatelessWidget {
                     label: Text(
                       appointment.completed ? 'Completed' : 'Upcoming',
                       style: TextStyle(
-                        color: appointment.completed ? Colors.green : Colors.orange,
+                        color: appointment.completed ? AppColors.success : AppColors.warning,
                       ),
                     ),
                     backgroundColor: appointment.completed 
-                        ? Colors.green.shade50 
-                        : Colors.orange.shade50,
+                        ? const Color(0xFFDCFCE7)
+                        : const Color(0xFFFEF3C7),
                   ),
                 ],
               ),
@@ -76,11 +77,11 @@ class AppointmentListItem extends StatelessWidget {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  const Icon(Icons.calendar_today, size: 16, color: Colors.blue),
+                  const Icon(Icons.calendar_today, size: 16, color: AppColors.primary),
                   const SizedBox(width: 4),
                   Text(formattedDate),
                   const SizedBox(width: 16),
-                  const Icon(Icons.access_time, size: 16, color: Colors.blue),
+                  const Icon(Icons.access_time, size: 16, color: AppColors.primary),
                   const SizedBox(width: 4),
                   Text(formattedTime),
                 ],
@@ -99,7 +100,7 @@ class AppointmentListItem extends StatelessWidget {
                       onPressed: onComplete,
                       child: const Text(
                         'Mark Complete',
-                        style: TextStyle(color: Colors.green),
+                        style: TextStyle(color: AppColors.success),
                       ),
                     ),
                   const SizedBox(width: 8),
